@@ -13,6 +13,12 @@ A self-hosted, two-pane file manager for cloud-to-cloud transfers. Pick a file o
 
 ## Deployment
 
+**Prebuilt Linux amd64 image** · `ghcr.io/twuijri/cloudpairo:v0.1.1` · [Release](https://github.com/twuijri/cloudpairo/releases/tag/v0.1.1)
+
+For a Git stack with caddy-docker-proxy, select [compose.ghcr.yaml](compose.ghcr.yaml) on `main`. Set `ADMIN_PASSWORD` and `CLOUDPAIRO_DOMAIN` (hostname only). Set `PROXY_NETWORK` if the existing Caddy network is not named `proxy`. The image is pinned by default. Set `CLOUDPAIRO_TAG=latest` for rolling updates on redeploy. Configure DNS, HTTPS and access restrictions before use.
+
+### Build from source
+
 Use a single instance with Docker Compose. The default build works from source, including on hosts without a registry login.
 
 ```sh
