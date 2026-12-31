@@ -1,0 +1,21 @@
+services:
+  cloudpairo:
+    build: .
+    image: cloudpairo:local
+    restart: unless-stopped
+    init: true
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD to at least 14 characters}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${BIND_PORT:-8787}:8787"
+    volumes:
+      - cloudpairo_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  cloudpairo_data:

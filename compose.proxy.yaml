@@ -1,0 +1,28 @@
+services:
+  cloudpairo:
+    build: .
+    image: cloudpairo:local
+    restart: unless-stopped
+    init: true
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD to at least 14 characters}
+      PUBLIC_URL: https://${CLOUDPAIRO_DOMAIN:?Set CLOUDPAIRO_DOMAIN to a hostname}
+    labels:
+      caddy: ${CLOUDPAIRO_DOMAIN}
+      caddy.reverse_proxy: "{{upstreams 8787}}"
+    volumes:
+      - cloudpairo_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-proxy}
+volumes:
+  cloudpairo_data:
