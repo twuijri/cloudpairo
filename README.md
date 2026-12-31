@@ -13,7 +13,7 @@ A self-hosted, two-pane file manager for cloud-to-cloud transfers. Pick a file o
 
 ## Deployment
 
-**Prebuilt Linux amd64 image** · `ghcr.io/twuijri/cloudpairo:v0.1.1` · [Release](https://github.com/twuijri/cloudpairo/releases/tag/v0.1.1)
+**Prebuilt Linux amd64 image** · `ghcr.io/twuijri/cloudpairo:v0.1.2` · [Release](https://github.com/twuijri/cloudpairo/releases/tag/v0.1.2)
 
 For a Git stack with caddy-docker-proxy, select [compose.ghcr.yaml](compose.ghcr.yaml) on `main`. Set `ADMIN_PASSWORD` and `CLOUDPAIRO_DOMAIN` (hostname only). Set `PROXY_NETWORK` if the existing Caddy network is not named `proxy`. The image is pinned by default. Set `CLOUDPAIRO_TAG=latest` for rolling updates on redeploy. Configure DNS, HTTPS and access restrictions before use.
 
@@ -26,7 +26,7 @@ git clone https://github.com/twuijri/cloudpairo.git
 cd cloudpairo
 cp .env.example .env
 chmod 600 .env
-# Set ADMIN_PASSWORD in .env to a unique password of at least 14 characters.
+# Set ADMIN_PASSWORD in .env to a unique password of at least 12 characters.
 docker compose up -d --build
 ```
 
@@ -40,7 +40,7 @@ For a Git stack manager, point the stack at this repository and `compose.yaml`, 
 
 | Variable | Purpose |
 | --- | --- |
-| ADMIN_PASSWORD | Required. One shared administrator password, at least 14 characters. |
+| ADMIN_PASSWORD | Required. One shared administrator password, at least 12 characters. |
 | PUBLIC_URL | Exact browser origin for non-local access, e.g. `https://files.example.org`. No path. HTTPS enables Secure cookies. |
 | BIND_IP / BIND_PORT | Host binding in the default Compose file. Defaults to `127.0.0.1` and `8787`. |
 | PROXY_NETWORK | Existing external network name for the separate proxy Compose file. |

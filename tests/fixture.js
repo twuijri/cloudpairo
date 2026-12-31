@@ -11,11 +11,10 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-export async function fixture() {
+export async function fixture(user = randomBytes(24).toString("hex")) {
   const dir = mkdtempSync(join(tmpdir(), "pairo-"));
   const left = join(dir, "left"),
     right = join(dir, "right");
-  const user = randomBytes(24).toString("hex");
   const ids = ["a".repeat(32), "b".repeat(32)];
   for (const path of [
     "Design assets",

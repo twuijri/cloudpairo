@@ -1,12 +1,40 @@
 import test from "node:test";
+import { randomBytes } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { readFileSync, existsSync, writeFileSync } from "node:fs";
+import {
+  readFileSync,
+  existsSync,
+  writeFileSync,
+  mkdtempSync,
+  rmSync,
+} from "node:fs";
 import { setTimeout as pause } from "node:timers/promises";
 import { fixture } from "./fixture.js";
-test("cloud transfer and authentication", async (t) => {
+test("reject an 11-character administrator password at startup", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "pairo-auth-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const result = spawnSync(process.execPath, ["server/index.js"], {
+    env: {
+      ...process.env,
+      DATA_DIR: dir,
+      HOST: "127.0.0.1",
+      PORT: "0",
+      ADMIN_PASSWORD: randomBytes(8).toString("base64url"),
+      ADMIN_PASSWORD_FILE: "",
+    },
+    timeout: 5000,
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /at least 12 characters/);
+});
+
+test("cloud transfer and authentication with a 12-character password", async (t) => {
   const provider = createServer((req, res) => {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(
@@ -23,7 +51,7 @@ test("cloud transfer and authentication", async (t) => {
   t.after(() => provider.close());
   process.env.RCLONE_DRIVE_TOKEN_URL =
     "http://127.0.0.1:" + provider.address().port + "/token";
-  const f = await fixture();
+  const f = await fixture(randomBytes(9).toString("base64url")); // Exactly 12 characters.
   t.after(() => f.close());
   let cookie = "";
   const [from, to] = f.ids;

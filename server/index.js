@@ -21,9 +21,9 @@ const password = process.env.ADMIN_PASSWORD_FILE
   ? readFileSync(process.env.ADMIN_PASSWORD_FILE, "utf8").trimEnd()
   : process.env.ADMIN_PASSWORD;
 delete process.env.ADMIN_PASSWORD;
-if (!password || password.length < 14)
+if (!password || password.length < 12)
   throw Error(
-    "Set ADMIN_PASSWORD or ADMIN_PASSWORD_FILE (at least 14 characters).",
+    "Set ADMIN_PASSWORD or ADMIN_PASSWORD_FILE (at least 12 characters).",
   );
 const origin = process.env.PUBLIC_URL
   ? new URL(process.env.PUBLIC_URL).origin

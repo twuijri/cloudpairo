@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     init: true
     environment:
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD to at least 14 characters}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD to at least 12 characters}
       PUBLIC_URL: ${PUBLIC_URL:-}
     ports:
       - "${BIND_IP:-127.0.0.1}:${BIND_PORT:-8787}:8787"
