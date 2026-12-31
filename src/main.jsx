@@ -8,6 +8,8 @@ import React, {
 import { createRoot } from "react-dom/client";
 import {
   Files,
+  Smartphone,
+  QrCode,
   ArrowLeftRight,
   Cloud,
   Plus,
@@ -46,6 +48,7 @@ import {
   LockKeyhole,
   CloudOff,
 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { labels } from "./i18n.js";
 import "./style.css";
 const Context = createContext();
@@ -701,6 +704,12 @@ function Task({ job, act }) {
           {t(status)}
         </span>
         <strong>{t(s.mode)}</strong>
+        {s.device && (
+          <small className="row">
+            <Smartphone size={14} />
+            {t("mobile")}
+          </small>
+        )}
         <small>{new Date(job.created).toLocaleString(lang)}</small>
         <span className="grow" />
         {live ? (
@@ -755,6 +764,258 @@ function Task({ job, act }) {
     </article>
   );
 }
+function Mobile({ accounts, connect }) {
+  const { t, lang } = ui();
+  const [info, update] = state(null),
+    [err, error] = state(""),
+    [busy, working] = state(false),
+    [modal, show] = state(null);
+  async function refresh() {
+    try {
+      update(await api("devices"));
+    } catch (e) {
+      error(e.message);
+    }
+  }
+  effect(() => {
+    refresh();
+    const timer = setInterval(refresh, 8000);
+    return () => clearInterval(timer);
+  }, []);
+  async function create(event) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    working(true);
+    error("");
+    try {
+      const credentials = await api("devices", {
+        name: fields.get("device"),
+        ids: fields.getAll("scope"),
+        canCopy: fields.has("allowCopy"),
+      });
+      show(credentials);
+      await refresh();
+    } catch (e) {
+      error(e.message);
+    } finally {
+      working(false);
+    }
+  }
+  async function revoke(user) {
+    if (!window.confirm(t("revokeHint"))) return;
+    working(true);
+    error("");
+    try {
+      await api("devices/revoke", { user });
+      await refresh();
+    } catch (e) {
+      error(e.message);
+    } finally {
+      working(false);
+    }
+  }
+  const close = () => {
+    show(null);
+    error("");
+  };
+  return (
+    <div className="page mobile-page">
+      <header>
+        <h1>{t("mobileTitle")}</h1>
+        <button
+          className="primary"
+          disabled={!info?.url || !accounts.length || busy}
+          onClick={() => {
+            error("");
+            show("form");
+          }}
+        >
+          <QrCode size={17} />
+          {t("pair")}
+        </button>
+      </header>
+      <article className="mobile-guide">
+        <span className="mobile-icon">
+          <Smartphone size={24} />
+        </span>
+        <div>
+          <h2 dir="ltr">Rclone Mobile</h2>
+          <p>{t("mobileHelp")}</p>
+          {info?.url ? (
+            <div className="serverLine">
+              <small>{t("serverUrl")}</small>
+              <bdi dir="ltr">{info.url}</bdi>
+              <CopyField value={info.url} label={t("serverUrl")} />
+            </div>
+          ) : (
+            info && <p role="alert">{t("needHttps")}</p>
+          )}
+          {!accounts.length && (
+            <button onClick={connect}>
+              <Plus size={15} />
+              {t("add")}
+            </button>
+          )}
+        </div>
+      </article>
+      {err && !modal && <p role="alert">{t(err)}</p>}
+      <div className="row">
+        <h3>{t("devices")}</h3>
+        <em>{info?.devices.length || 0}</em>
+        <span className="grow" />
+        <small>{info?.devices.length ? t("mobileOn") : t("mobileOff")}</small>
+      </div>
+      {info?.devices.map((d) => (
+        <article key={d.user} className="paired">
+          <div className="row">
+            <Smartphone size={18} />
+            <h3 dir="auto">{d.name}</h3>
+            <span className="accessTag">
+              {t(d.canCopy ? "readCopy" : "readOnly")}
+            </span>
+            <span className="grow" />
+            <button disabled={busy} onClick={() => revoke(d.user)}>
+              <Unplug size={15} />
+              {t("revoke")}
+            </button>
+          </div>
+          <div className="row">
+            {d.scope.map((id) => {
+              const a = accounts.find((a) => a.id === id);
+              return (
+                <span key={id} className="row scopeName">
+                  {a && <Badge type={a.provider} />}
+                  <bdi>{a?.name || t("missingScope")}</bdi>
+                </span>
+              );
+            })}
+          </div>
+          <small>
+            <bdi>{d.user}</bdi> ·{" "}
+            {d.lastSeen
+              ? t("lastSeen") + " " + new Date(d.lastSeen).toLocaleString(lang)
+              : t("notYet")}
+          </small>
+        </article>
+      ))}
+      {info && !info.devices.length && (
+        <article className="pairEmpty">
+          <LockKeyhole size={22} />
+          <h3>{t("noDevices")}</h3>
+          <p>{t("mobilePrivacy")}</p>
+        </article>
+      )}
+      {modal && (
+        <Modal
+          title={t(modal === "form" ? "pair" : "scanPhone")}
+          onClose={close}
+          locked={busy}
+        >
+          {modal === "form" ? (
+            <form className="pairForm" onSubmit={create}>
+              <label>
+                {t("deviceName")}
+                <input
+                  name="device"
+                  dir="auto"
+                  maxLength={50}
+                  required
+                  placeholder={t("phoneExample")}
+                />
+              </label>
+              <fieldset>
+                <legend>{t("chooseAccounts")}</legend>
+                {accounts.map((a) => (
+                  <label key={a.id}>
+                    <input type="checkbox" name="scope" value={a.id} />
+                    <Badge type={a.provider} />
+                    <bdi>{a.name}</bdi>
+                  </label>
+                ))}
+              </fieldset>
+              <label className="copyPermission">
+                <input type="checkbox" name="allowCopy" />
+                {t("copyPermit")}
+              </label>
+              <small>{t("accessHelp")}</small>
+              {err && (
+                <p role="alert">{t(err === "invalid" ? "checkDevice" : err)}</p>
+              )}
+              <footer>
+                <button type="button" disabled={busy} onClick={close}>
+                  {t("cancel")}
+                </button>
+                <button className="primary" disabled={busy}>
+                  <QrCode size={16} />
+                  {t("makeCode")}
+                </button>
+              </footer>
+            </form>
+          ) : (
+            <div className="pairResult">
+              <p>{t("scanHelp")}</p>
+              <QRCodeSVG
+                title={t("scanPhone")}
+                value={JSON.stringify({
+                  url: modal.url,
+                  user: modal.user,
+                  pass: modal.pass,
+                })}
+                size={206}
+                level="M"
+                marginSize={4}
+              />
+              <details>
+                <summary>{t("manualEntry")}</summary>
+                {[
+                  ["serverUrl", "url"],
+                  ["mobileUser", "user"],
+                  ["mobilePass", "pass"],
+                ].map(([k, key]) => (
+                  <div className="serverLine" key={key}>
+                    <small>{t(k)}</small>
+                    <code dir="ltr">{modal[key]}</code>
+                    <CopyField value={modal[key]} label={t(k)} />
+                  </div>
+                ))}
+              </details>
+              <small>{t("onlyOnce")}</small>
+              <footer>
+                <button className="primary" onClick={close}>
+                  <Check size={16} />
+                  {t("pairDone")}
+                </button>
+              </footer>
+            </div>
+          )}
+        </Modal>
+      )}
+    </div>
+  );
+}
+function CopyField({ value, label }) {
+  const { t } = ui(),
+    [status, set] = state("");
+  return (
+    <>
+      <Icon
+        icon={status === "ok" ? Check : Copy}
+        label={t("copy") + " " + label}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(value);
+            set("ok");
+            setTimeout(() => set(""), 1600);
+          } catch {
+            set("failed");
+          }
+        }}
+      />
+      {status === "failed" && <small role="alert">{t("copyByHand")}</small>}
+    </>
+  );
+}
+
 const blank = { id: "", path: "" };
 function Workspace({ data, load, tools, offline, logout }) {
   const { t, notice, lang } = ui(),
@@ -826,6 +1087,7 @@ function Workspace({ data, load, tools, offline, logout }) {
             ["files", Files],
             ["jobs", ArrowLeftRight],
             ["accounts", Cloud],
+            ["mobile", Smartphone],
           ].map(([key, Icon]) => (
             <button
               key={key}
@@ -848,7 +1110,9 @@ function Workspace({ data, load, tools, offline, logout }) {
           {t("offline")}
         </p>
       )}
-      {page === "files" ? (
+      {page === "mobile" ? (
+        <Mobile accounts={accounts} connect={add} />
+      ) : page === "files" ? (
         <>
           <div className="panels">
             {["source", "dest"].map((side, i) => (

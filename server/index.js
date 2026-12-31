@@ -1,3 +1,4 @@
+import { installMobile } from "./mobile.js";
 import express from "express";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
@@ -81,6 +82,9 @@ app.post(
   rateLimit({
     windowMs: 60000,
     limit: 12,
+    // One admin account. Never use a client-supplied forwarding header as a key.
+    keyGenerator: () => "admin",
+    skipSuccessfulRequests: true,
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: "limit" },
@@ -110,6 +114,7 @@ app.use("/api", (req, res, next) => {
   check(session.get(req.sid) > Date.now(), "login", 401);
   next();
 });
+installMobile(app, origin);
 app.post("/api/logout", async (req, res) => {
   session.delete(req.sid);
   await cancelLogin(req.sid);

@@ -1,6 +1,6 @@
 services:
   cloudpairo:
-    image: ghcr.io/twuijri/cloudpairo:${CLOUDPAIRO_TAG:-v0.1.2}
+    image: ghcr.io/twuijri/cloudpairo:${CLOUDPAIRO_TAG:-v0.2.0}
     pull_policy: always
     restart: unless-stopped
     init: true

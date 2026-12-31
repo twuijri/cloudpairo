@@ -13,7 +13,7 @@ A self-hosted, two-pane file manager for cloud-to-cloud transfers. Pick a file o
 
 ## Deployment
 
-**Prebuilt Linux amd64 image** · `ghcr.io/twuijri/cloudpairo:v0.1.2` · [Release](https://github.com/twuijri/cloudpairo/releases/tag/v0.1.2)
+**Prebuilt Linux amd64 image** · `ghcr.io/twuijri/cloudpairo:v0.2.0` · [Release](https://github.com/twuijri/cloudpairo/releases/tag/v0.2.0)
 
 For a Git stack with caddy-docker-proxy, select [compose.ghcr.yaml](compose.ghcr.yaml) on `main`. Set `ADMIN_PASSWORD` and `CLOUDPAIRO_DOMAIN` (hostname only). Set `PROXY_NETWORK` if the existing Caddy network is not named `proxy`. The image is pinned by default. Set `CLOUDPAIRO_TAG=latest` for rolling updates on redeploy. Configure DNS, HTTPS and access restrictions before use.
 
@@ -55,6 +55,18 @@ For a custom deployment, the process also reads `ADMIN_PASSWORD_FILE` (preferred
 4. Paste the address in the original dialog and choose **Finish connection** within 10 minutes. Treat it as a secret. Repeat for the second account.
 
 After a refresh, reopen **Connect account** in the same authenticated browser to resume the pending sign-in. Only one authorization can run at a time. The app validates the redirect and session, then passes the code to rclone's loopback listener. Never forward port 53682. If another local app handles the callback, cancel and retry in a browser on a different device. Provider policies, consent screens and quotas still apply.
+
+## Pair a phone
+
+On an existing HTTPS deployment, open **Mobile → Pair device**. No extra service, port, password variable or proxy rule is needed. The app uses the same HTTPS origin as the dashboard. Installations using the local HTTP-only example must first configure HTTPS and the existing `PUBLIC_URL` setting.
+
+1. Enter a device name, then select one or more connected accounts. Browsing is the default. To copy between accounts, select at least two and enable copying.
+2. Choose **Create pairing code**. In [Rclone Mobile](https://rcloneui.com/docs/mobile), scan the QR code or enter the server URL, username and device password shown under **Enter details manually**. Use the HTTPS origin without a path. The QR is generated in the browser. It contains the credentials and anyone with a copy can use them.
+3. The password is displayed only at creation. Each credential remains valid until revoked. Check the last connection or choose **Revoke access** in Mobile. Revoking the last device turns off access. Already submitted copies continue until completed or cancelled in Transfers. Device credentials survive restarts and are independent of the dashboard password.
+
+**Compatibility preview.** This is a limited RC interface. It supports listing selected remotes, browsing, selected file and directory copies between different accounts and job status. Copies and web jobs share one queue. The phone can see jobs between its selected accounts and stop its own. Select a source path below the account root. RC directory copy puts the contents directly at the specified destination. Use an empty test folder first. Remote names that cannot be used as RC identifiers get generated aliases.
+
+Deletion, moves, mirroring, provider configuration changes, arbitrary commands, filters, local storage, uploads and downloads to the phone are unavailable through this interface. Some app screens can require unsupported calls. The interface is tested with rclone RC and a browser, without a physical iPhone. Keep the dashboard on a trusted network where possible. Use a proxy that forwards the Authorization header and POST bodies without caching, logging credentials or injecting interactive login challenges. Never expose a raw rclone control port.
 
 ## Transfer behavior
 

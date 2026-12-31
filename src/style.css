@@ -884,3 +884,187 @@ code {
     margin-top: 8px;
   }
 }
+
+.mobile-page {
+  max-width: 800px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.mobile-guide {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 24px;
+}
+.mobile-guide h2 {
+  text-align: start;
+  direction: inherit;
+}
+.mobile-guide > div,
+.paired,
+.pairResult,
+.pairEmpty {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.mobile-guide button {
+  justify-self: start;
+}
+.mobile-icon,
+.accessTag,
+.mobile-page em {
+  color: var(--blue);
+  background: var(--tint);
+}
+.mobile-icon {
+  padding: 12px;
+  border-radius: 14px;
+}
+.serverLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.serverLine small {
+  font-weight: 550;
+}
+.serverLine bdi,
+.serverLine code {
+  font-size: 13px;
+  user-select: all;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.accessTag {
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 3px 7px;
+}
+.scopeName {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  padding: 4px 10px;
+  max-width: 100%;
+}
+.pairEmpty {
+  text-align: center;
+  justify-items: center;
+  color: var(--muted);
+  padding: 38px 20px;
+}
+.pairEmpty h3 {
+  color: var(--ink);
+}
+.pairForm fieldset {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  min-width: 0;
+  max-height: 215px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.pairForm legend {
+  padding: 0 5px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.pairForm fieldset label,
+.copyPermission {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 6px;
+}
+.pairForm fieldset label:has(input:checked) {
+  background: var(--tint);
+  border-radius: 6px;
+}
+.pairForm input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.pairResult > svg {
+  justify-self: center;
+  background: white;
+  border-radius: 10px;
+  max-width: 100%;
+  height: auto;
+}
+.pairResult details {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  min-width: 0;
+}
+.pairResult summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 550;
+}
+.pairResult .serverLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px;
+  margin-top: 9px;
+}
+.pairResult .serverLine small {
+  grid-column: 1/-1;
+}
+.pairResult .serverLine code {
+  text-align: left;
+}
+@media (max-width: 960px) {
+  .tabs button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 680px) {
+  .mobile-icon {
+    display: none;
+  }
+  .mobile-guide {
+    padding: 16px;
+  }
+  .tabs button {
+    padding-inline: 2px;
+    gap: 4px;
+  }
+  .mobile-page header {
+    gap: 8px;
+  }
+  .mobile-page h1 {
+    font-size: 19px;
+  }
+  .paired {
+    padding: 14px;
+  }
+  .paired button {
+    padding: 7px;
+  }
+}
+@media (max-width: 500px) {
+  .tabs button {
+    flex-direction: column;
+    position: relative;
+    white-space: nowrap;
+  }
+  .tabs button em {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+  }
+  .pairResult > svg {
+    width: 178px;
+  }
+}

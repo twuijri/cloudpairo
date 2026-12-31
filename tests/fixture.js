@@ -11,7 +11,10 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-export async function fixture(user = randomBytes(24).toString("hex")) {
+export async function fixture(
+  user = randomBytes(24).toString("hex"),
+  publicUrl = "",
+) {
   const dir = mkdtempSync(join(tmpdir(), "pairo-"));
   const left = join(dir, "left"),
     right = join(dir, "right");
@@ -74,7 +77,7 @@ export async function fixture(user = randomBytes(24).toString("hex")) {
         ADMIN_PASSWORD: user,
         DATA_DIR: dir,
         PORT: "0",
-        PUBLIC_URL: "",
+        PUBLIC_URL: publicUrl,
         HOST: "127.0.0.1",
         ADMIN_PASSWORD_FILE: "",
       },

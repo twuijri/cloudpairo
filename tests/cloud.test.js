@@ -77,6 +77,8 @@ test("cloud transfer and authentication with a 12-character password", async (t)
   await request("login", { password: f.user }, 403, "https://example.org");
   await request("login", { password: "wrong" }, 401);
   await login();
+  assert.equal((await request("devices")).url, null);
+  await request("devices", { name: "Phone", ids: f.ids, canCopy: true }, 400);
   await request("files?id=" + from + "&path=../outside", null, 400);
   await request("files?id=" + from + "&path=/absolute", null, 400);
   await request("files?id=not-an-account", null, 400);

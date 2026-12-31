@@ -44,6 +44,36 @@ export function validate({ from, to, path, folder, mode, dir, confirm }) {
     dest: account(to).name,
   };
 }
+// RC callers specify the exact target, unlike the web file picker.
+export function mobileCopy({ from, to, path, target, dir, device }) {
+  location(from, path);
+  location(to, target);
+  check(from !== to, "same");
+  check(path && (dir || target), "path");
+  check(
+    db
+      .prepare(
+        "SELECT COUNT(*) n FROM jobs WHERE status IN ('queued','running')",
+      )
+      .get().n < 100,
+    "limit",
+    429,
+  );
+  const id = enqueue({
+    from,
+    to,
+    path,
+    target,
+    dir,
+    device,
+    mode: "copy",
+    folder: target.split("/").slice(0, -1).join("/"),
+    source: account(from).name,
+    dest: account(to).name,
+  });
+  tick();
+  return id;
+}
 function enqueue(spec, schedule = null) {
   const id = uid();
   run(
@@ -85,7 +115,9 @@ export function action(id, cmd, confirm) {
   check(row, "invalid", 404);
   if (cmd === "retry") {
     check(["failed", "interrupted", "cancelled"].includes(row.status));
-    return add({ ...JSON.parse(row.spec), confirm });
+    const spec = JSON.parse(row.spec);
+    if (spec.device) return { id: mobileCopy(spec) };
+    return add({ ...spec, confirm });
   }
   check(cmd === "cancel" && ["running", "queued"].includes(row.status));
   if (current?.id === id) {
