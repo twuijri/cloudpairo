@@ -12,6 +12,8 @@ import {
   browse,
   command,
   stopAuth,
+  pending,
+  cancelLogin,
 } from "./cloud.js";
 import { overview, add, action, tick, stop } from "./queue.js";
 
@@ -108,8 +110,9 @@ app.use("/api", (req, res, next) => {
   check(session.get(req.sid) > Date.now(), "login", 401);
   next();
 });
-app.post("/api/logout", (req, res) => {
+app.post("/api/logout", async (req, res) => {
   session.delete(req.sid);
+  await cancelLogin(req.sid);
   res
     .clearCookie(cookieName, {
       path: "/",
@@ -123,6 +126,7 @@ app.get("/api/state", (req, res) =>
 app.get("/api/files", async (req, res) =>
   res.json(await browse(req.query.id, req.query.path || "")),
 );
+app.get("/api/pending", (req, res) => res.json({ flow: pending(req.sid) }));
 app.post("/api/connect", async (req, res) =>
   res.json(await begin(req.sid, req.body)),
 );

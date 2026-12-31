@@ -197,12 +197,28 @@ function Login({ onLogin, tools }) {
   );
 }
 function Connect({ close, done }) {
-  const { t, notice } = ui(),
+  const { t } = ui(),
     [name, setName] = state(""),
     [provider, setProvider] = state("drive"),
     [flow, setFlow] = state(null),
     [busy, setBusy] = state(false),
     [err, setErr] = state("");
+  effect(() => {
+    let alive = true;
+    api("pending")
+      .then(({ flow }) => {
+        if (!alive || !flow) return;
+        setName(flow.name);
+        setProvider(flow.provider);
+        setFlow(flow);
+      })
+      .catch(() => {
+        if (alive) setErr("network");
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -284,7 +300,7 @@ function Connect({ close, done }) {
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(flow.url);
-                    notice("copiedLink");
+                    setErr("copiedLink");
                   } catch {
                     setErr("network");
                   }
@@ -307,7 +323,9 @@ function Connect({ close, done }) {
             </label>
           </>
         )}
-        {err && <p role="alert">{t(err)}</p>}
+        {err && (
+          <p role={err === "copiedLink" ? "status" : "alert"}>{t(err)}</p>
+        )}
         <footer>
           <button type="button" disabled={busy} onClick={cancel}>
             {t("cancel")}

@@ -30,7 +30,7 @@ Open [localhost:8787](http://localhost:8787). The default bind is loopback only.
 ssh -N -L 8787:127.0.0.1:8787 user@server
 ```
 
-For a Git stack manager, point the stack at this repository and `compose.yaml`, enable local image builds, and supply the variables in its environment editor. For a containerized proxy on an existing Docker network, see [compose.proxy.yaml](compose.proxy.yaml). Configure a trusted HTTPS certificate and restrict access to authorized devices.
+For a Git stack manager, point the stack at this repository and `compose.yaml`, enable local image builds, and supply the variables in its environment editor. For caddy-docker-proxy, set `CLOUDPAIRO_DOMAIN` to a bare hostname, set `PROXY_NETWORK` to the existing network name and see [compose.proxy.yaml](compose.proxy.yaml). Configure a trusted HTTPS certificate and restrict access to authorized devices.
 
 | Variable | Purpose |
 | --- | --- |
@@ -48,7 +48,7 @@ For a custom deployment, the process also reads `ADMIN_PASSWORD_FILE` (preferred
 3. Authorize rclone on the provider's site. The browser redirects to a loopback address on port 53682. A connection error on that page is expected when the server is remote. Copy the **entire final URL**, including its query string, from the address bar. Do not refresh it. Only use a trusted device without another app listening on port 53682.
 4. Paste the address in the original dialog and choose **Finish connection** within 10 minutes. Treat it as a secret. Repeat for the second account.
 
-Only one authorization can run at a time. The app validates the redirect and session, then passes the code to rclone's loopback listener. Never forward port 53682. If another local app handles the callback, cancel and retry in a browser on a different device. Provider policies, consent screens and quotas still apply.
+After a refresh, reopen **Connect account** in the same authenticated browser to resume the pending sign-in. Only one authorization can run at a time. The app validates the redirect and session, then passes the code to rclone's loopback listener. Never forward port 53682. If another local app handles the callback, cancel and retry in a browser on a different device. Provider policies, consent screens and quotas still apply.
 
 ## Transfer behavior
 

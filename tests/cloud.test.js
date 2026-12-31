@@ -129,6 +129,7 @@ test("cloud transfer and authentication", async (t) => {
     box: "app.box.com",
   })) {
     const flow = await request("connect", { provider, name: "Test account" });
+    assert.equal((await request("pending")).flow.id, flow.id);
     const url = new URL(flow.url);
     assert.equal(url.hostname, hostname);
     await request("connect", { provider, name: "Other account" }, 409);
@@ -139,6 +140,7 @@ test("cloud transfer and authentication", async (t) => {
     ])
       await request("finish", { callback, id: flow.id }, 400);
     await request("finish", { id: flow.id, cancel: true });
+    assert.equal((await request("pending")).flow, null);
   }
   assert.equal((await request("state")).accounts.length, 2);
   const flow = await request("connect", {

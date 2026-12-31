@@ -119,11 +119,20 @@ export function validateCallback(raw, f) {
 }
 async function discard(f) {
   if (!f || f !== flow) return;
+  f.saving = true;
   clearTimeout(f.timer);
   f.child.kill();
   await f.done;
   await command(["config", "delete", "cloud" + f.id]).catch(() => {});
   if (flow === f) flow = null;
+}
+export function pending(owner) {
+  if (!flow || flow.owner !== owner || flow.saving || !flow.url) return null;
+  const { id, url, name, provider, origin } = flow;
+  return { id, url, name, provider, origin };
+}
+export async function cancelLogin(owner) {
+  if (flow && flow.owner === owner && !flow.saving) await discard(flow);
 }
 export async function begin(owner, { provider, name }) {
   check(!flow, "busy", 409);
@@ -193,7 +202,8 @@ export async function begin(owner, { provider, name }) {
         link.searchParams.get("state") === f.state &&
         [loop, "http://localhost:53682"].includes(f.origin),
     );
-    return { url: link.href, id, origin: f.origin };
+    f.url = link.href;
+    return pending(owner);
   } catch {
     await discard(f);
     check(false, "oauth", 502);

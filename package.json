@@ -1,6 +1,6 @@
 {
   "name": "cloudpairo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Self-hosted two-pane cloud transfer manager powered by rclone",
   "directories": {
     "doc": "docs",

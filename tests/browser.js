@@ -68,6 +68,10 @@ try {
   await click("إنشاء رابط الدخول");
   const link = await page.locator("dialog a").getAttribute("href");
   assert.equal(new URL(link).hostname, "accounts.google.com");
+  await page.reload();
+  await click("الحسابات");
+  await click("ربط حساب");
+  assert.equal(await page.locator("dialog a").getAttribute("href"), link);
   await page
     .locator("dialog input")
     .fill("http://127.0.0.1:53682/?code=bad&state=bad");
